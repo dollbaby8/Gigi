@@ -1,0 +1,97 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:ID;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Bold.otf)}
+@font-face{font-family:IDB;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Black.otf),url(file:///usr/share/fonts/opentype/inter/InterDisplay-ExtraBold.otf)}
+@font-face{font-family:IM;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Medium.otf)}
+:root{--bg:#0b0f1a;--gold:#d4af37;--ink:#f5f1e8;--mut:#8a93a6;--red:#e0483e}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:ID,sans-serif;color:var(--ink)}
+#bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#1a2238 0%,#0b0f1a 65%)}
+#grain{position:absolute;inset:0;opacity:.06;background-image:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px)}
+.sc{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 90px;opacity:0}
+.l{display:block;will-change:transform,opacity}
+.big{font-family:IDB,ID;font-size:132px;line-height:1.02;letter-spacing:-3px}
+.mid{font-size:84px;line-height:1.1;letter-spacing:-1.5px}
+.sm{font-family:IM;font-size:52px;line-height:1.3;color:var(--mut)}
+.gold{color:var(--gold)} .red{color:var(--red)}
+.bar{height:10px;background:var(--gold);width:0;margin:40px 0}
+.item{font-size:62px;line-height:1.2;margin:22px 0;display:flex;gap:30px;align-items:flex-start}
+.item b{color:var(--gold);font-family:IDB,ID}
+#prog{position:absolute;left:0;bottom:0;height:14px;background:var(--gold)}
+#tag{position:absolute;top:120px;left:90px;font-family:IM;font-size:36px;letter-spacing:8px;color:var(--gold);text-transform:uppercase}
+.disc{position:absolute;bottom:90px;left:90px;right:90px;font-family:IM;font-size:30px;color:#5d6578}
+.strike{position:relative;display:inline-block}
+.strike i{position:absolute;left:-2%;top:52%;height:12px;background:var(--red);width:0}
+</style></head><body>
+<div id="bg"></div><div id="grain"></div>
+<div id="tag">Know your rights · Texas</div>
+
+<div class="sc" id="s1">
+ <span class="l sm">You reported something at work…</span>
+ <span class="l big" style="margin-top:40px">and suddenly <span class="gold">you're</span> the problem?</span>
+</div>
+
+<div class="sc" id="s2">
+ <span class="l big"><span class="strike">Hours cut.<i></i></span></span>
+ <span class="l big"><span class="strike">Bad reviews.<i></i></span></span>
+ <span class="l big"><span class="strike">Fired.<i></i></span></span>
+</div>
+
+<div class="sc" id="s3">
+ <span class="l mid">That may be</span>
+ <span class="l big gold" style="font-size:170px">RETAL&shy;IATION.</span>
+ <div class="bar"></div>
+ <span class="l mid">And it's <span class="red">illegal.</span></span>
+</div>
+
+<div class="sc" id="s4">
+ <span class="l sm" style="margin-bottom:30px">The law protects you when you:</span>
+ <div class="l item"><b>01</b><span>Complain about discrimination or harassment</span></div>
+ <div class="l item"><b>02</b><span>Request medical leave or an accommodation</span></div>
+ <div class="l item"><b>03</b><span>Report illegal activity</span></div>
+ <div class="l item"><b>04</b><span>Take part in an investigation</span></div>
+</div>
+
+<div class="sc" id="s5">
+ <span class="l mid">But the clock is ticking.</span>
+ <span class="l big gold" style="font-size:300px;margin:30px 0" id="days">180</span>
+ <span class="l mid">days.</span>
+ <span class="l sm" style="margin-top:40px">Some deadlines to file are that short.</span>
+</div>
+
+<div class="sc" id="s6">
+ <span class="l big">Don't let them<br><span class="gold">wait you out.</span></span>
+ <div class="bar"></div>
+ <span class="l mid">Free consultation</span>
+ <span class="l sm">Link in bio →</span>
+ <div class="disc l">Attorney advertising. This video is general information, not legal advice. Deadlines vary by claim.</div>
+</div>
+<div id="prog"></div>
+
+<script>
+const D=25;
+const S=[["s1",0,4],["s2",4,8.2],["s3",8.2,12.2],["s4",12.2,17.6],["s5",17.6,21.2],["s6",21.2,25.01]];
+const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-x,3);
+window.render=function(t){
+ document.getElementById('prog').style.width=(t/D*100)+'%';
+ for(const [id,a,b] of S){
+  const el=document.getElementById(id);
+  const exit = id==='s6'?1:1-eo(cl((t-(b-.35))/.35));
+  const on=t>=a-.01&&t<b;
+  el.style.opacity=on?exit:0;
+  if(!on)continue;
+  const lt=t-a;
+  el.querySelectorAll('.l').forEach((l,i)=>{
+   const step = id==='s2'?1.1: id==='s4'?.6:.45;
+   const p=eo(cl((lt-i*step-.1)/.5));
+   l.style.opacity=p; l.style.transform=`translateY(${(1-p)*70}px)`;
+  });
+  el.querySelectorAll('.bar').forEach(bar=>bar.style.width=(eo(cl((lt-.9)/.6))*100)+'%');
+  if(id==='s2') el.querySelectorAll('.strike i').forEach((s,i)=>s.style.width=(eo(cl((lt-i*1.1-.6)/.35))*104)+'%');
+  if(id==='s3'){const g=el.querySelector('.gold');const p=cl((lt-.45)/.25);g.style.transform+=` scale(${1+.15*(1-eo(p))})`;}
+  if(id==='s5'){const n=Math.round(365-(365-180)*eo(cl((lt-.4)/1.4)));document.getElementById('days').textContent=n;}
+  el.style.transform=`scale(${1+lt*.006})`;
+ }
+};
+render(0);
+</script></body></html>
