@@ -1,0 +1,9 @@
+[submodule ".claude/skills/claude-video-editing-god-mode"]
+	path = .claude/skills/claude-video-editing-god-mode
+	url = https://github.com/F0rger123/claude-video-editing-god-mode.git
+[submodule ".claude/skills/hyperFrames-video-shotcraft"]
+	path = .claude/skills/hyperFrames-video-shotcraft
+	url = https://github.com/louiseliu/hyperFrames-video-shotcraft.git
+[submodule ".claude/skills/claude-remotion-skill"]
+	path = .claude/skills/claude-remotion-skill
+	url = https://github.com/haidrrrry/claude-remotion-skill.git
