@@ -1,0 +1,7 @@
+# Personal photos, generated images and model weights stay out of git.
+refs/
+shoots/
+edits/
+*.safetensors
+*.zip
+__pycache__/

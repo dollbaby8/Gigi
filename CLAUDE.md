@@ -2,18 +2,33 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Repository Status
+## What this is
 
-This repository (`dollbaby8/Gigi`) is currently empty — no commits, source files, build configuration, or README exist yet. The remote has no branches.
+`gigi` is a Python CLI that generates photos of one consenting person in new locations and outfits via fal, scores
+them for likeness, and applies a camera-style finish. Usage is in `README.md`.
 
-When source code lands, this file should be updated with:
+## Commands
 
-- **Build / test / lint commands** — the exact invocations, including how to run a single test.
-- **Architecture overview** — the cross-file structure and data flow that is not obvious from reading any single file.
-- **Project-specific conventions** — anything non-obvious about how code in this repo is organized, named, or wired together.
+```bash
+pip install -r requirements.txt
+python -m gigi --help
+python -m gigi plan --location cafe-street --outfit trench     # dry run: prints fal requests, no cost
+python -m gigi judge shoots/<folder> --keep 0                  # score only
+```
 
-Until that content exists, there is nothing repo-specific to document here. Do not invent commands or architecture; read the actual files that get added and update this file based on them.
+There is no test suite. Check changes with `plan` and `refine --dry-run`, which need no key.
 
-## Working Branch
+## Architecture
 
-Per the task configuration, development happens on `claude/add-claude-documentation-dGkHI`. Commit and push work to that branch.
+- `cli.py` holds every command and the state file `refs/refs.json` (reference photos, hosted URLs, `look`, `fixes`).
+- `scenes.py` builds prompts from presets or free text. General realism wording lives here; anything specific to the
+  person belongs in `look` or `fixes`, not in code.
+- `engines.py` builds requests. `payload()` and `refine_payload()` are pure, so dry runs work without network access.
+- `falapi.py` is the only module that talks to fal.
+- `identity.py` scores likeness (InsightFace) and skin texture.
+- `finish.py` adds lens and sensor characteristics, and writes the IPTC AI-generated tag. Keep that tag.
+
+## Conventions
+
+- `refs/`, `shoots/` and `edits/` hold personal photos and are git-ignored. Never commit them.
+- References outweigh prompt wording: fix stubborn facial details with `refine`, then lock them in with `master`.

@@ -1,0 +1,6 @@
+fal-client>=1.1
+insightface>=0.7
+onnxruntime
+opencv-python-headless
+numpy
+Pillow
