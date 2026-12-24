@@ -59,6 +59,8 @@ No number replaces looking at the face at full size.
 ## What makes a shot look older or fake
 
 - The first reference sets the look. Lead with a photo in soft light and light makeup, not a glam close-up.
+- A closed-mouth smile or smirk lifts the cheeks and reads as filler. The default poses use a face at rest.
+- One good reference beats several mixed ones. Adding glam shots brings back heavy lashes and contour.
 - Flash and evening glam bring back shiny cheeks. Daylight, open shade and lamps hold up best.
 - Upscalers sharpen lines and add years, so the tool generates at 4K instead.
 

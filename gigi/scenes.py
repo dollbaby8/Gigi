@@ -47,16 +47,20 @@ CAMERAS = {
     ),
 }
 
+# A closed-mouth smile lifts the cheeks, and the models render that as filler.
+NEUTRAL = (" Her face is completely at rest: lips relaxed, corners of the mouth level, no smile and no smirk, "
+           "cheeks naturally flat.")
+
 POSES = {
-    "waist-up": "Framed from the waist up, she looks into the lens with a relaxed closed-mouth smile.",
+    "waist-up": "Framed from the waist up, she looks calmly into the lens." + NEUTRAL,
     "selfie": "A close arm's-length selfie from slightly above, head tilted a little, soft smile, face filling most of the frame.",
     "laughing-away": "Framed chest-up in three-quarter view, she is mid-laugh looking off to the side, teeth showing, eyes slightly squinted.",
     "walking": "Full-body shot mid-stride, she glances toward the camera, hair moving.",
     "seated": "Seated, framed from the knees up, turned slightly to her left, calm neutral expression.",
-    "full-length": "Full length, head to toe in frame with the shoes fully visible, weight on one hip, lips softly closed in a relaxed neutral expression.",
+    "full-length": "Full length, head to toe in frame with the shoes fully visible, weight on one hip." + NEUTRAL,
     "profile": "Chest-up, near-profile view looking out of frame, lips closed, thoughtful.",
     "over-shoulder": "Shot from behind her shoulder as she turns her head back toward the camera, half smile.",
-    "close-portrait": "Tight head-and-shoulders portrait, face turned slightly right, direct eye contact, neutral lips.",
+    "close-portrait": "Tight head-and-shoulders portrait, face turned slightly right, direct eye contact." + NEUTRAL,
 }
 
 # Kept short on purpose. Long lists of pores, redness and marks pushed the models into
@@ -64,12 +68,12 @@ POSES = {
 REALISM = (
     "Looks like a real phone photo taken by a friend: true-to-life colour, natural matte skin texture with fine "
     "pores, a few flyaway hairs, clothes creased from being worn, an ordinary background. No beauty filter, no "
-    "studio light, no glossy highlights on the face, no readable signs."
+    "studio light, no blush, contour or glossy highlights on the face, no readable signs."
 )
 
 MAKEUP = {
-    "soft": "Light natural makeup, no contour, no highlighter.",
-    "glam": "Evening makeup: soft liner and fluffy lashes, matte skin, no contour, no highlighter.",
+    "soft": "Light natural makeup.",
+    "glam": "Evening makeup: soft liner and fluffy lashes, matte skin.",
 }
 
 IDENTITY_REF = (
