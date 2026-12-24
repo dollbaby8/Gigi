@@ -17,6 +17,14 @@ def payload(name: str, prompt: str, refs: list[str], *, seed=None, lora_url=None
             args["seed"] = seed
         return args
 
+    if name == "nano3":       # Nano Banana 3 edit: best likeness and most photo-like skin in our comparison
+        return "google/nano-banana-3/edit", seeded({
+            "prompt": prompt, "image_urls": refs[:10], "aspect_ratio": "4:5", "resolution": "4K",
+            "output_format": "png", "thinking_level": "medium"})
+    if name == "muse":        # Muse Image 2 edit: about a cent an image, for drafts
+        return "meta/muse-image-2/edit", {
+            "prompt": prompt, "image_urls": refs[:10], "image_size": {"width": 1824, "height": 2288},
+            "output_format": "png"}
     if name == "flux31":      # FLUX 3.1 multi-reference edit: best identity from references
         return "blackforestlabs/flux-3.1/edit-image", {
             "prompt": prompt, "image_urls": refs[:10], "aspect_ratio": "4:5", "resolution": "2k",
@@ -46,15 +54,21 @@ def payload(name: str, prompt: str, refs: list[str], *, seed=None, lora_url=None
     raise SystemExit(f"Unknown engine {name!r}. Choose from: {', '.join(ENGINES)}")
 
 
-def refine_payload(image_url: str, fixes: str):
-    """Second pass: correct facial details on a finished shot. References outweigh
-    prompt wording in the first pass, so stubborn details are fixed here instead."""
-    return "blackforestlabs/flux-3.1/edit-image", {
-        "prompt": "Retouch only her face in this photo and keep everything else identical: same person, pose, hair, "
-                  "clothes, background, framing, light and grain. Changes: " + fixes +
-                  " Her skin stays real with visible pores.",
-        "image_urls": [image_url], "aspect_ratio": "4:5", "resolution": "2k", "output_format": "png",
-        "enable_prompt_expansion": False}
+def refine_payload(image_url: str, fixes: str, guides: list[str] | None = None):
+    """Second pass on a finished shot, limited to makeup and skin finish. It must not
+    touch bone structure: reshaping the face here made her look like someone else.
+    guides are pictures (an approved face, a lash map, a lip shade) that `fixes` can
+    point to as "the second photo", "the third photo" and so on. Upscalers are not part
+    of the stack: Topaz, Crystal and SeedVR each lowered likeness and read 4 to 7 years
+    older on the same photo, because they sharpen lines."""
+    prompt = ("Edit the first photo: natural touch-up of her makeup and skin finish only. Everything else stays "
+              "identical: identity, bone structure, eye shape, nose, body, hair, clothes, pose, background, framing "
+              "and light. " + fixes + " Skin keeps real fine pores, not smoothed or waxy.")
+    if guides:
+        prompt += " Take only the makeup and skin finish from the other images."
+    return "google/nano-banana-3/edit", {
+        "prompt": prompt, "image_urls": [image_url, *(guides or [])], "aspect_ratio": "4:5", "resolution": "4K",
+        "output_format": "png", "thinking_level": "medium"}
 
 
 def generate(name, prompt, refs, **kw) -> list[str]:
@@ -62,7 +76,7 @@ def generate(name, prompt, refs, **kw) -> list[str]:
     return [im["url"] for im in falapi.run(endpoint, args).get("images", [])]
 
 
-ENGINES = ("flux31", "kontext", "klein", "nano", "lora", "lora-ref")
+ENGINES = ("nano3", "muse", "flux31", "kontext", "klein", "nano", "lora", "lora-ref")
 USES_TRIGGER = {"lora"}
 
 
@@ -73,9 +87,3 @@ def train_lora(zip_url: str, trigger: str, steps: int = 1000, resolution: int = 
         "resolution": resolution, "learning_rate": 1e-4,
     }, timeout=3600)
 
-
-def upscale(url: str, factor: float = 1.5) -> str:
-    """Likeness-faithful upscale (Crystal). Creativity stays low on purpose."""
-    r = falapi.run("clarityai/crystal-upscaler", {"image_url": url, "scale_factor": factor,
-                                                   "creativity": 2, "output_format": "png"})
-    return r["images"][0]["url"]

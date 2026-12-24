@@ -21,10 +21,11 @@ python -m gigi look  "25 years old, slim flat cheeks, very dark brown eyes, slim
 python -m gigi fixes "1) Cheeks: no filler volume. 2) Lashes: short, gradually longer outward..."
 
 # 3. Shoot. Presets are in gigi/scenes.py; free text works for every option.
-python -m gigi shoot --location hotel-lobby --outfit black-blazer --n 4
+#    --touch-up adds the second layer: every shot also gets a makeup and skin pass.
+python -m gigi shoot --location boutique-street --outfit street-luxe --pose full-length --n 2 --touch-up
 
-# 4. Correct facial details on the best shot.
-python -m gigi refine shoots/<folder>/flux31-0.png --out approved1.png
+# 4. Or touch up one shot, with an approved face, lash map or lip shade as the guide.
+python -m gigi refine shoots/<folder>/nano3-0.png --guide approved-face.png --out approved1.png
 
 # 5. Lock approved shots in as the master face. Later shoots start from the corrected face.
 python -m gigi master approved1.png approved2.png approved3.png
@@ -34,22 +35,32 @@ python -m gigi master approved1.png approved2.png approved3.png
 
 ## Reading the scores
 
-`judge` and `score` print two numbers:
+`judge` and `score` print three numbers:
 
 - **likeness**: face-recognition similarity to the registered references. It only compares with the references,
   so if they contain a flaw, removing that flaw lowers the score. Below 0.50 is treated as a different person.
 - **texture**: fine detail on the cheeks. Low means airbrushed. High can also mean noise, so look at the picture.
+- **age**: apparent age, estimated by the same model. It reads high on made-up faces, so compare shots with each
+  other instead of trusting the number.
 
-Neither number replaces looking at the face at full size.
+No number replaces looking at the face at full size.
 
 ## Engines
 
 | Engine | Use |
 | --- | --- |
-| `flux31` | Default. FLUX 3.1 edit from references. |
+| `nano3` | Default. Nano Banana 3 edit at 4K, about $0.15 a shot. Best likeness and skin in our comparison. |
+| `muse` | Muse Image 2 edit, about $0.01 a shot. Good for testing ideas. |
+| `flux31` | FLUX 3.1 edit from references. |
 | `klein` | Cheap drafts. Tends to copy the reference pose and smooth the skin. |
 | `kontext`, `nano` | Kept for comparison. |
 | `lora`, `lora-ref` | A LoRA trained with `dataset` and `train`. Needs real photos to be worth using. |
+
+## What makes a shot look older or fake
+
+- The first reference sets the look. Lead with a photo in soft light and light makeup, not a glam close-up.
+- Flash and evening glam bring back shiny cheeks. Daylight, open shade and lamps hold up best.
+- Upscalers sharpen lines and add years, so the tool generates at 4K instead.
 
 ## AI label
 

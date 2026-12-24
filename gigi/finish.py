@@ -29,7 +29,7 @@ _XMP = (b'<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="
         b'<?xpacket end="w"?>')
 
 
-def finish(src, dst, *, strength: float = 1.0, long_edge: int | None = 2160, quality: int = 92,
+def finish(src, dst, *, strength: float = 1.0, long_edge: int | None = None, quality: int = 92,
            seed: int = 0) -> pathlib.Path:
     rng = np.random.default_rng(seed)
     im = Image.open(src).convert("RGB")

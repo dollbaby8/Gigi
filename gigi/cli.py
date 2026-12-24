@@ -7,7 +7,7 @@
   fixes    save the standing list of facial corrections
   master   make approved shots the new face reference (previous set is kept in refs.json)
   judge    score a folder of candidates and finish the keepers
-  score    likeness / skin-texture numbers for any image
+  score    likeness, skin-texture and apparent-age numbers for any image
   finish   apply the camera-finishing pass to any image
   dataset  build a LoRA training zip from references + approved shots
   train    train your LoRA on fal
@@ -87,16 +87,30 @@ def cmd_plan(a):
                       for n, k, ep, args in _jobs(a, _state())], indent=2))
 
 
-def cmd_shoot(a):
+def _hosted(f):
     from . import falapi
+    return f if f.startswith("https://") else falapi.upload(f)
+
+
+def cmd_shoot(a):
+    from . import engines, falapi
     st = _state()
     out = SHOOTS / f"{time.strftime('%m%d-%H%M%S')}_{a.location}_{a.outfit}"[:80]
     out.mkdir(parents=True, exist_ok=True)
 
+    fixes = a.fixes or st.get("fixes")
+    if a.touch_up and not fixes:
+        raise SystemExit('--touch-up needs a list of corrections: python -m gigi fixes "..."')
+    guides = [_hosted(g) for g in a.guide or []] if a.touch_up else []
+
     def one(n, k, ep, args):
         urls = [im["url"] for im in falapi.run(ep, args).get("images", [])]
         for j, u in enumerate(urls):
-            falapi.download(u, out / f"{n}-{k}{'-' + str(j) if j else ''}.png")
+            name = f"{n}-{k}{'-' + str(j) if j else ''}"
+            falapi.download(u, out / f"{name}.png")
+            if a.touch_up:   # second layer of the stack; the first stays on disk to compare
+                t = falapi.run(*engines.refine_payload(u, fixes, guides))
+                falapi.download(t["images"][0]["url"], out / f"{name}-touchup.png")
 
     with cf.ThreadPoolExecutor(max_workers=8) as ex:
         futs = {ex.submit(one, *job): job[:2] for job in _jobs(a, st)}
@@ -122,9 +136,9 @@ def cmd_judge(a):
         s["engine"] = f.stem.rsplit("-", 1)[0]
         rows.append(s)
     rows.sort(key=lambda r: -r["likeness"])
-    print(f"\n{'likeness':>8} {'texture':>8} {'face px':>8}  file")
+    print(f"\n{'likeness':>8} {'texture':>8} {'age':>4} {'face px':>8}  file")
     for r in rows:
-        print(f"{r['likeness']:>8.3f} {r['texture']:>8.2f} {r.get('face_px', 0):>8}  {r['file']}")
+        print(f"{r['likeness']:>8.3f} {r['texture']:>8.2f} {r.get('age', 0):>4} {r.get('face_px', 0):>8}  {r['file']}")
 
     keep = [r for r in rows if r["likeness"] >= a.min_likeness]
     for r in keep[: a.keep]:
@@ -160,11 +174,11 @@ def cmd_refine(a):
     if not fixes:
         raise SystemExit('Nothing to fix. Save a list first: python -m gigi fixes "..."')
     if a.dry_run:
-        ep, args = engines.refine_payload(a.image, fixes)
+        ep, args = engines.refine_payload(a.image, fixes, a.guide)
         print(json.dumps({"endpoint_id": ep, "input": args}, indent=2))
         return
-    url = a.image if a.image.startswith("https://") else falapi.upload(a.image)
-    r = falapi.run(*engines.refine_payload(url, fixes))
+    url, *guides = [_hosted(f) for f in [a.image, *(a.guide or [])]]
+    r = falapi.run(*engines.refine_payload(url, fixes, guides))
     dst = pathlib.Path(a.out or (pathlib.Path(a.image.split("?")[0]).stem + "-refined.png"))
     falapi.download(r["images"][0]["url"], dst)
     print(dst)
@@ -203,7 +217,7 @@ def cmd_score(a):
     ref_embs = identity.reference_embeddings(_state()["photos"])
     for f in a.files:
         s = identity.score(ref_embs, f)
-        print(f"{s['likeness']:.3f}  texture {s['texture']:.2f}  face {s.get('face_px', 0)}px  {f}")
+        print(f"{s['likeness']:.3f}  texture {s['texture']:.2f}  age {s.get('age', 0)}  face {s.get('face_px', 0)}px  {f}")
 
 
 def cmd_finish(a):
@@ -251,7 +265,7 @@ def main(argv=None):
 
     s = sub.add_parser("fixes"); s.add_argument("text"); s.set_defaults(f=cmd_fixes)
     s = sub.add_parser("refine"); s.add_argument("image", help="local file or https URL")
-    s.add_argument("--fixes"); s.add_argument("--out"); s.add_argument("--dry-run", action="store_true"); s.set_defaults(f=cmd_refine)
+    s.add_argument("--fixes"); s.add_argument("--guide", nargs="+", help="approved face, lash map, lip shade"); s.add_argument("--out"); s.add_argument("--dry-run", action="store_true"); s.set_defaults(f=cmd_refine)
 
     s = sub.add_parser("master"); s.add_argument("files", nargs="+")
     s.add_argument("--urls", nargs="*", help="already-hosted copies, in the same order"); s.set_defaults(f=cmd_master)
@@ -267,7 +281,7 @@ def main(argv=None):
         s.add_argument("--camera", default="phone")
         s.add_argument("--makeup", default="soft", help="soft, glam, or free text")
         s.add_argument("--pose", default="waist-up", help="preset name or free text")
-        s.add_argument("--engines", default="flux31")
+        s.add_argument("--engines", default="nano3")
         s.add_argument("--n", type=int, default=2, help="candidates per engine")
         s.add_argument("--keep", type=int, default=1, help="how many top candidates to finish")
         s.add_argument("--min-likeness", type=float, default=MIN_LIKENESS)
@@ -276,6 +290,10 @@ def main(argv=None):
         s.add_argument("--lora"); s.add_argument("--lora-scale", type=float, default=1.0)
         s.add_argument("--trigger", default="gigiwoman")
         s.add_argument("--extra", default="")
+        if cmd == "shoot":
+            s.add_argument("--touch-up", action="store_true", help="run every candidate through refine as well")
+            s.add_argument("--fixes", help="corrections for --touch-up (default: the saved list)")
+            s.add_argument("--guide", nargs="+", help="guide pictures for --touch-up")
         s.set_defaults(f=fn)
 
     s = sub.add_parser("score"); s.add_argument("files", nargs="+"); s.set_defaults(f=cmd_score)

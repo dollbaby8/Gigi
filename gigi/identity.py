@@ -6,6 +6,8 @@ likeness  : ArcFace cosine similarity between a candidate's face and the
             starts to see "someone else".
 texture   : fine-detail energy on the cheeks at a normalised face size. Low
             values are the airbrushed / waxy look.
+age       : apparent age by the same model. It reads high on made-up faces, so
+            compare candidates with each other, not with a birthday.
 """
 from __future__ import annotations
 
@@ -55,7 +57,8 @@ def face(path) -> dict | None:
     f = _detect(img)
     if f is None:
         return None
-    return {"bbox": f.bbox.astype(float), "kps": f.kps.astype(float), "emb": f.normed_embedding, "img": img}
+    return {"bbox": f.bbox.astype(float), "kps": f.kps.astype(float), "emb": f.normed_embedding, "img": img,
+            "age": int(f.age)}
 
 
 def reference_embeddings(ref_paths) -> np.ndarray:
@@ -125,5 +128,6 @@ def score(ref_embs: np.ndarray, path) -> dict:
         "face": True,
         "likeness": round(likeness(ref_embs, f), 3),
         "texture": round(texture(f), 2),
+        "age": f["age"],
         "face_px": int(f["bbox"][2] - f["bbox"][0]),
     }
