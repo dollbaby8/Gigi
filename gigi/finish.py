@@ -47,7 +47,8 @@ def finish(src, dst, *, strength: float = 1.0, long_edge: int | None = None, qua
     a = a * (1 - edge) + soft * edge
     a *= (1 - 0.10 * strength * r[..., None] ** 2.2)
 
-    # 2. Lateral chromatic aberration: red and blue scaled a fraction of a pixel.
+    # 2. Lateral chromatic aberration: green and red scaled a fraction of a pixel over blue.
+    #    Only ever enlarge: shrinking a channel leaves a coloured line along the frame.
     def _scale(ch, k):
         c = Image.fromarray(np.clip(ch, 0, 255).astype(np.uint8))
         nw, nh = round(w * k), round(h * k)
@@ -55,8 +56,8 @@ def finish(src, dst, *, strength: float = 1.0, long_edge: int | None = None, qua
         l, t = (nw - w) // 2, (nh - h) // 2
         return np.asarray(c.crop((l, t, l + w, t + h))).astype(np.float32)
     k = 0.0009 * strength
-    a[..., 0] = _scale(a[..., 0], 1 + k)
-    a[..., 2] = _scale(a[..., 2], 1 - k)
+    a[..., 0] = _scale(a[..., 0], 1 + 2 * k)
+    a[..., 1] = _scale(a[..., 1], 1 + k)
 
     # 3. Sensor noise: luminance grain that is stronger in shadows, plus a little
     #    softer chroma noise. This is also what breaks up waxy skin gradients.

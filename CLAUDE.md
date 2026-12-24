@@ -24,7 +24,8 @@ There is no test suite. Check changes with `plan` and `refine --dry-run`, which 
 - `scenes.py` builds prompts from presets or free text. General realism wording lives here; anything specific to the
   person belongs in `look` or `fixes`, not in code.
 - `engines.py` builds requests. `payload()` and `refine_payload()` are pure, so dry runs work without network access.
-- The stack is `shoot --touch-up`: generate, then `refine_payload()` for makeup and skin only, then `finish.py`.
+- The stack is `shoot --touch-up`: generate, then `detail.py` edits an enlarged head crop (`refine_payload()`, makeup
+  and skin only) and blends the face back, then `finish.py`.
 - `falapi.py` is the only module that talks to fal.
 - `identity.py` scores likeness (InsightFace), skin texture and apparent age.
 - `finish.py` adds lens and sensor characteristics, and writes the IPTC AI-generated tag. Keep that tag.

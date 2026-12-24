@@ -92,6 +92,17 @@ def _hosted(f):
     return f if f.startswith("https://") else falapi.upload(f)
 
 
+def _touch_up(src, fixes, guides, dst):
+    """Edit an enlarged head crop and blend the face back into the untouched photo."""
+    import tempfile
+    from . import detail, engines, falapi
+    box = detail.head_box(src)
+    with tempfile.TemporaryDirectory() as t:
+        head = detail.crop(src, box, pathlib.Path(t) / "head.png")
+        r = falapi.run(*engines.refine_payload(falapi.upload(head), fixes, guides))
+        return detail.blend(src, falapi.download(r["images"][0]["url"], pathlib.Path(t) / "edit.png"), box, dst)
+
+
 def cmd_shoot(a):
     from . import engines, falapi
     st = _state()
@@ -109,8 +120,7 @@ def cmd_shoot(a):
             name = f"{n}-{k}{'-' + str(j) if j else ''}"
             falapi.download(u, out / f"{name}.png")
             if a.touch_up:   # second layer of the stack; the first stays on disk to compare
-                t = falapi.run(*engines.refine_payload(u, fixes, guides))
-                falapi.download(t["images"][0]["url"], out / f"{name}-touchup.png")
+                _touch_up(out / f"{name}.png", fixes, guides, out / f"{name}-touchup.png")
 
     with cf.ThreadPoolExecutor(max_workers=8) as ex:
         futs = {ex.submit(one, *job): job[:2] for job in _jobs(a, st)}
@@ -174,14 +184,14 @@ def cmd_refine(a):
     if not fixes:
         raise SystemExit('Nothing to fix. Save a list first: python -m gigi fixes "..."')
     if a.dry_run:
-        ep, args = engines.refine_payload(a.image, fixes, a.guide)
+        ep, args = engines.refine_payload(f"<head crop of {a.image}>", fixes, a.guide)
         print(json.dumps({"endpoint_id": ep, "input": args}, indent=2))
         return
-    url, *guides = [_hosted(f) for f in [a.image, *(a.guide or [])]]
-    r = falapi.run(*engines.refine_payload(url, fixes, guides))
     dst = pathlib.Path(a.out or (pathlib.Path(a.image.split("?")[0]).stem + "-refined.png"))
-    falapi.download(r["images"][0]["url"], dst)
-    print(dst)
+    src = a.image
+    if src.startswith("https://"):
+        src = falapi.download(src, dst.with_name(dst.stem + "-source.png"))
+    print(_touch_up(src, fixes, [_hosted(g) for g in a.guide or []], dst))
 
 
 def cmd_master(a):
@@ -281,7 +291,7 @@ def main(argv=None):
         s.add_argument("--camera", default="phone")
         s.add_argument("--makeup", default="soft", help="soft, glam, or free text")
         s.add_argument("--pose", default="waist-up", help="preset name or free text")
-        s.add_argument("--engines", default="nano3")
+        s.add_argument("--engines", default="gpt")
         s.add_argument("--n", type=int, default=2, help="candidates per engine")
         s.add_argument("--keep", type=int, default=1, help="how many top candidates to finish")
         s.add_argument("--min-likeness", type=float, default=MIN_LIKENESS)

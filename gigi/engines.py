@@ -17,7 +17,11 @@ def payload(name: str, prompt: str, refs: list[str], *, seed=None, lora_url=None
             args["seed"] = seed
         return args
 
-    if name == "nano3":       # Nano Banana 3 edit: best likeness and most photo-like skin in our comparison
+    if name == "gpt":         # GPT Image 2.6 Sunburst: best likeness and most photo-like of four models on one brief
+        return "openai/gpt-image-2.6/sunburst/edit", {
+            "prompt": prompt, "image_urls": refs[:10], "quality": "high",
+            "image_size": {"width": 1632, "height": 2048}, "output_format": "png"}
+    if name == "nano3":       # Nano Banana 3 edit: good likeness, 4K
         return "google/nano-banana-3/edit", seeded({
             "prompt": prompt, "image_urls": refs[:10], "aspect_ratio": "4:5", "resolution": "4K",
             "output_format": "png", "thinking_level": "medium"})
@@ -25,7 +29,7 @@ def payload(name: str, prompt: str, refs: list[str], *, seed=None, lora_url=None
         return "meta/muse-image-2/edit", {
             "prompt": prompt, "image_urls": refs[:10], "image_size": {"width": 1824, "height": 2288},
             "output_format": "png"}
-    if name == "flux31":      # FLUX 3.1 multi-reference edit: best identity from references
+    if name == "flux31":      # FLUX 3.1 multi-reference edit: tends to add age and fuller cheeks
         return "blackforestlabs/flux-3.1/edit-image", {
             "prompt": prompt, "image_urls": refs[:10], "aspect_ratio": "4:5", "resolution": "2k",
             "output_format": "png", "enable_prompt_expansion": False}
@@ -55,20 +59,21 @@ def payload(name: str, prompt: str, refs: list[str], *, seed=None, lora_url=None
 
 
 def refine_payload(image_url: str, fixes: str, guides: list[str] | None = None):
-    """Second pass on a finished shot, limited to makeup and skin finish. It must not
-    touch bone structure: reshaping the face here made her look like someone else.
-    guides are pictures (an approved face, a lash map, a lip shade) that `fixes` can
-    point to as "the second photo", "the third photo" and so on. Upscalers are not part
-    of the stack: Topaz, Crystal and SeedVR each lowered likeness and read 4 to 7 years
-    older on the same photo, because they sharpen lines."""
-    prompt = ("Edit the first photo: natural touch-up of her makeup and skin finish only. Everything else stays "
-              "identical: identity, bone structure, eye shape, nose, body, hair, clothes, pose, background, framing "
-              "and light. " + fixes + " Skin keeps real fine pores, not smoothed or waxy.")
+    """Second pass on the enlarged head crop (see detail.py), limited to makeup and skin
+    finish. It must not touch bone structure: reshaping the face here made her look like
+    someone else. guides are pictures (a lash map, a lip shade) that `fixes` can point to
+    as "image 2", "image 3" and so on."""
+    prompt = ("Retouch image 1 with very small, local changes. Keep the framing, head position and tilt, pose, "
+              "expression, face shape, cheeks, eyes, nose, lips, brows, hair, earrings, background and light direction "
+              "exactly the same, pixel-aligned with image 1. Changes: " + fixes + " Keep and resolve real skin detail: "
+              "fine pores, faint peach fuzz along the jaw, small freckles, natural slight unevenness. Do not smooth, "
+              "beautify, plump or contour.")
     if guides:
-        prompt += " Take only the makeup and skin finish from the other images."
-    return "google/nano-banana-3/edit", {
-        "prompt": prompt, "image_urls": [image_url, *(guides or [])], "aspect_ratio": "4:5", "resolution": "4K",
-        "output_format": "png", "thinking_level": "medium"}
+        prompt += (" The other images are only guides for the changes above; ignore any lines or text on them and copy "
+                   "nothing else from them.")
+    return "openai/gpt-image-2.6/sunburst/edit", {
+        "prompt": prompt, "image_urls": [image_url, *(guides or [])], "quality": "high",
+        "image_size": {"width": 1600, "height": 2000}, "output_format": "png"}
 
 
 def generate(name, prompt, refs, **kw) -> list[str]:
@@ -76,7 +81,7 @@ def generate(name, prompt, refs, **kw) -> list[str]:
     return [im["url"] for im in falapi.run(endpoint, args).get("images", [])]
 
 
-ENGINES = ("nano3", "muse", "flux31", "kontext", "klein", "nano", "lora", "lora-ref")
+ENGINES = ("gpt", "nano3", "muse", "flux31", "kontext", "klein", "nano", "lora", "lora-ref")
 USES_TRIGGER = {"lora"}
 
 

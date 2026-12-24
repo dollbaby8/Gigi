@@ -21,11 +21,11 @@ python -m gigi look  "25 years old, slim flat cheeks, very dark brown eyes, slim
 python -m gigi fixes "1) Cheeks: no filler volume. 2) Lashes: short, gradually longer outward..."
 
 # 3. Shoot. Presets are in gigi/scenes.py; free text works for every option.
-#    --touch-up adds the second layer: every shot also gets a makeup and skin pass.
+#    --touch-up adds the second layer: every shot also gets a close-up lash and skin pass.
 python -m gigi shoot --location boutique-street --outfit street-luxe --pose full-length --n 2 --touch-up
 
-# 4. Or touch up one shot, with an approved face, lash map or lip shade as the guide.
-python -m gigi refine shoots/<folder>/nano3-0.png --guide approved-face.png --out approved1.png
+# 4. Or touch up one shot, with a lash map or lip shade as the guide.
+python -m gigi refine shoots/<folder>/gpt-0.png --guide lash-map.jpg --out approved1.png
 
 # 5. Lock approved shots in as the master face. Later shoots start from the corrected face.
 python -m gigi master approved1.png approved2.png approved3.png
@@ -49,7 +49,8 @@ No number replaces looking at the face at full size.
 
 | Engine | Use |
 | --- | --- |
-| `nano3` | Default. Nano Banana 3 edit at 4K, about $0.15 a shot. Best likeness and skin in our comparison. |
+| `gpt` | Default. GPT Image 2.6 Sunburst, about $0.10 a shot plus $0.10 for the touch-up. Best likeness and most photo-like of four models on the same brief. |
+| `nano3` | Nano Banana 3 edit at 4K, about $0.15 a shot. |
 | `muse` | Muse Image 2 edit, about $0.01 a shot. Good for testing ideas. |
 | `flux31` | FLUX 3.1 edit from references. |
 | `klein` | Cheap drafts. Tends to copy the reference pose and smooth the skin. |
@@ -62,7 +63,7 @@ No number replaces looking at the face at full size.
 - A closed-mouth smile or smirk lifts the cheeks and reads as filler. The default poses use a face at rest.
 - One good reference beats several mixed ones. Adding glam shots brings back heavy lashes and contour.
 - Flash and evening glam bring back shiny cheeks. Daylight, open shade and lamps hold up best.
-- Upscalers sharpen lines and add years, so the tool generates at 4K instead.
+- Upscalers sharpen lines, add years and outline arms, so the tool never uses one. The touch-up edits an enlarged crop of the head and blends the face back in, which is where the lash and pore detail comes from.
 
 ## AI label
 
