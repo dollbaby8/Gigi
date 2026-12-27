@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Photo studio</title>
+<meta name="claude:search" content="A private photo studio for making pictures of yourself in new places and outfits. Pick a place, outfit, pose and makeup or describe your own, see the cost, then make one to three photos. Each photo gets a face detail pass and a camera finish, and can be compared, starred and downloaded. Red header, dark photo stage, large tap targets; similar to an AI photoshoot or virtual try-on app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#150d0e);--ink:light-dark(#1a1112,#f6eeee);--soft:light-dark(#6b5a5c,#bba9ab);--line:light-dark(#dccfd0,#46343a);--red:#b3101f;--pick:light-dark(#b3101f,#d8283a);--stage:#1c1113;--on:#f8f1f1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:none;border-radius:6px;padding:8px 16px;font-weight:500}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid light-dark(#1a1112,#fff);outline-offset:2px}
+header{background:var(--red);color:#fff;display:flex;align-items:center;gap:14px;padding:12px 20px}
+h1{font:600 34px/1.05 "Bodoni Moda",Didot,serif;margin:0;flex:1}
+header button{border-color:#ffffff80;display:flex;align-items:center;gap:10px;padding:4px 14px 4px 4px}
+header :focus-visible,.stage :focus-visible{outline-color:#fff}
+#thumb{width:44px;height:44px;border-radius:4px;object-fit:cover;object-position:50% 30%;background:#7d0b16}
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+.stage{background:var(--stage);color:var(--on);padding:16px 20px 20px}
+.view{display:flex;gap:8px;justify-content:center;align-items:center;min-height:300px;height:min(66vh,760px)}
+.view figure{margin:0;height:100%;flex:0 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.view img{max-width:100%;max-height:100%;object-fit:contain;display:block;min-height:0}
+.wait{text-align:center;max-width:34ch}
+.wait b{font:600 26px/1.15 "Bodoni Moda",Didot,serif;display:block;margin-bottom:8px}
+.wait p{margin:0;color:#d9c8ca}
+.steps{list-style:none;margin:18px 0 0;padding:0;text-align:left;display:inline-grid;gap:6px}
+.steps li{color:#a58f92}.steps li.on{color:#fff;font-weight:600}.steps li.did{color:#d9c8ca}
+.bar{height:3px;background:#4b3438;margin-top:18px;overflow:hidden}.bar i{display:block;height:100%;width:40%;background:#ff4a5e;animation:go 1.6s infinite ease-in-out}
+@keyframes go{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+.info{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.info p{margin:0;flex:1 1 220px;color:#d9c8ca;font-size:15px}.info p b{color:#fff;font-weight:600}
+.stage button{border-color:#6d5458}.stage button[aria-pressed=true]{background:#fff;color:#1c1113;border-color:#fff}
+.stage .main{background:#fff;color:#1c1113;border-color:#fff}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:14px -4px 0;scroll-snap-type:x proximity}
+.strip button{flex:none;width:76px;height:96px;padding:0;overflow:hidden;position:relative;border:0;background:#33232670;scroll-snap-align:start;font-size:13px;line-height:1.2;color:#d9c8ca}
+.strip img{width:100%;height:100%;object-fit:cover;display:block}
+.strip [aria-current=true]{box-shadow:0 0 0 3px #fff}
+.strip svg{position:absolute;right:4px;top:4px;width:18px;fill:#fff;stroke:#1c1113}
+form{padding:20px;display:grid;gap:22px}
+fieldset{border:0;margin:0;padding:0}
+legend,.lab{font-weight:600;font-size:17px;padding:0;margin-bottom:8px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chips span{display:flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px}
+.chips input:checked+span{background:var(--pick);border-color:var(--pick);color:#fff;font-weight:600}
+.chips input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.own .chips{opacity:.45}
+input[type=text],textarea{width:100%;min-height:44px;font-size:16px;padding:10px 12px;border:1px solid light-dark(#a08d90,#7b656a);border-radius:6px;background:light-dark(#fff,#20151a);margin-top:8px}
+textarea{min-height:120px;resize:vertical}
+.pair{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.go{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);margin:0 -20px -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));display:grid;gap:6px}
+.go button{background:var(--pick);border-color:var(--pick);color:#fff;font-weight:600;font-size:18px;min-height:54px}
+.go small{font-size:14px;color:var(--soft);text-align:center}
+.say{background:light-dark(#fbe9ea,#3d161c);padding:12px 14px;border-radius:6px;margin:0}
+dialog{border:0;padding:24px;width:min(560px,calc(100vw - 24px));max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:8px}
+dialog::backdrop{background:#0009}
+dialog h2{font:600 28px/1.1 "Bodoni Moda",Didot,serif;margin:0 0 14px}
+dialog img{width:140px;aspect-ratio:4/5;object-fit:cover;border-radius:4px;background:var(--line)}
+dialog .me{display:flex;gap:16px;margin-bottom:18px}dialog p{margin:0 0 10px;font-size:15px}
+dialog .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.solid{background:var(--pick);border-color:var(--pick);color:#fff}
+.pickfile{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;font-weight:500;cursor:pointer;position:relative}
+.pickfile input{position:absolute;inset:0;opacity:0;cursor:pointer}.pickfile:focus-within{outline:3px solid var(--ink)}
+@media(max-width:480px){h1{font-size:27px}.view{height:56vh}}
+@media(min-width:900px){
+main{grid-template-columns:minmax(0,1fr) 430px;align-items:start}
+.stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 28px}
+.view{flex:1;height:auto;min-height:0}
+form{padding:24px 28px}.go{margin:0 -28px -24px;padding-inline:28px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Photo studio</h1>
+  <button type="button" id="faceBtn"><img id="thumb" alt=""><span>Your face</span></button>
+</header>
+<main>
+  <section class="stage" aria-label="Photos">
+    <div class="view" id="view" aria-live="polite"></div>
+    <div class="info" id="info"></div>
+    <div class="strip" id="strip"></div>
+  </section>
+  <form id="form">
+    <p class="say" id="say" role="status" hidden></p>
+    <fieldset id="f-place"><legend>Place</legend><div class="chips"></div>
+      <input type="text" id="own-place" aria-label="Your own place" placeholder="Or describe your own place" maxlength="300"></fieldset>
+    <fieldset id="f-outfit"><legend>Outfit</legend><div class="chips"></div>
+      <input type="text" id="own-outfit" aria-label="Your own outfit" placeholder="Or describe your own outfit" maxlength="300"></fieldset>
+    <fieldset id="f-pose"><legend>Pose</legend><div class="chips"></div></fieldset>
+    <div class="pair">
+      <fieldset id="f-mood"><legend>Expression</legend><div class="chips"></div></fieldset>
+      <fieldset id="f-makeup"><legend>Makeup</legend><div class="chips"></div></fieldset>
+      <fieldset id="f-shape"><legend>Shape</legend><div class="chips"></div></fieldset>
+      <fieldset id="f-count"><legend>How many</legend><div class="chips"></div></fieldset>
+    </div>
+    <div><label class="lab" for="extra">Anything else</label>
+      <input type="text" id="extra" placeholder="Hair in a low bun, holding sunglasses" maxlength="300"></div>
+    <button type="button" id="mix">Surprise me</button>
+    <div class="go"><button id="make">Make 1 photo</button><small id="spent">Charged to your fal account</small></div>
+  </form>
+</main>
+<dialog id="faceBox" aria-labelledby="faceTitle">
+  <h2 id="faceTitle">Your face</h2>
+  <div class="me"><img id="faceImg" alt="The face used in every photo">
+    <div><p>Every photo is built from this picture. To change it, use a sharp, straight-on photo in daylight with no filter.</p>
+    <p>Only use photos of yourself.</p>
+    <label class="pickfile">Use a different photo<input type="file" id="facePick" accept="image/jpeg,image/png,image/webp"></label></div></div>
+  <label class="lab" for="look">What should always stay the same</label>
+  <textarea id="look" maxlength="1500" placeholder="Age, height, figure, hair length, lashes, lips"></textarea>
+  <p id="faceSay" role="status"></p>
+  <div class="row"><button type="button" class="solid" id="lookSave">Save</button><button type="button" id="faceClose">Close</button></div>
+</dialog>
+<script src="photo.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const EP = 'openai/gpt-image-2.6/sunburst/edit', FAL = 'Fal';
+const PRICE = {photo: .10, face: .09};          // dollars, from fal's own estimate for these sizes
+const HEELS = 'black pointed stiletto pumps with red soles', HOOPS = 'medium gold hoop earrings';
+
+const SETS = {
+  place: [
+    ['Boutique street', 'on a quiet tree-lined shopping street with boutiques, soft open shade, passers-by far behind her'],
+    ['Café terrace', 'standing on a city sidewalk outside a café in the late morning, open shade with soft daylight, parked cars out of focus behind her'],
+    ['Restaurant at night', 'at a restaurant at night, low pendant light and a candle on the table, other diners blurred behind her'],
+    ['Rooftop at dusk', 'at a rooftop lounge just after sunset, soft blue-hour sky and blurred string lights, even dusk light, no flash'],
+    ['Hotel lobby', 'in a hotel lobby in the evening, warm lamps, marble floor, mixed indoor light'],
+    ['Home', 'in a bright apartment by the kitchen island, morning window light from the left, a coffee mug on the counter, slightly lived-in'],
+    ['Art gallery', 'in a white-walled art gallery, large abstract canvases behind her, even soft light'],
+    ['Office', 'in a law office with bookshelves and a tall window behind her, overcast daylight mixed with ceiling lights'],
+    ['Beach', 'on a wide beach in the late afternoon, wet sand and small waves behind her, natural sun'],
+    ['Airport', 'in an airport terminal with big windows, a carry-on suitcase beside her, flat bright daylight']],
+  outfit: [
+    ['Black midi dress', `a fitted black midi dress with long sleeves and a square neckline, ${HEELS}, a small structured black handbag, ${HOOPS}`],
+    ['Red cocktail dress', `a structured red cocktail dress to the knee, ${HEELS}, ${HOOPS}`],
+    ['Silver sequin mini', `a long-sleeve silver sequin mini dress with a high neckline and structured shoulders, metallic strappy high-heel sandals, a crystal clutch, ${HOOPS}`],
+    ['Tuxedo dress', `a black tailored tuxedo-style blazer dress, ${HEELS}, large thin gold hoop earrings`],
+    ['Champagne satin', `a champagne satin midi slip dress with a black tailored blazer over her shoulders, strappy gold heels, ${HOOPS}`],
+    ['Tweed set', `a fitted ivory tweed cropped jacket with gold buttons and a matching knee-length skirt, black slingback stilettos, a structured black handbag, ${HOOPS}`],
+    ['Navy suit', `a navy skirt suit with an ivory silk blouse, ${HEELS}, small gold hoop earrings`],
+    ['Trench coat', `a belted beige trench coat over a black turtleneck and straight dark jeans, black heeled ankle boots, ${HOOPS}`],
+    ['Leather jacket', `a cropped black leather jacket over a black fitted top, straight blue jeans, ${HEELS}, ${HOOPS}`],
+    ['Workout set', 'a fitted black zip-up athletic jacket and matching high-waisted leggings, clean white sneakers, small gold hoop earrings']],
+  pose: [
+    ['Full length', 'full length, head to toe in frame with both shoes fully visible, one foot slightly forward, weight on one hip'],
+    ['Waist up', 'framed from the waist up, facing the camera, shoulders relaxed'],
+    ['Close up', 'a head-and-shoulders portrait, face turned very slightly to one side'],
+    ['Walking', 'full length mid-stride, head to toe in frame with both shoes visible, hair moving a little'],
+    ['Seated', 'seated with legs crossed, framed from head to shoes, turned slightly to her left'],
+    ['Looking back', 'framed from the thighs up, body turned away, looking back over her shoulder at the camera']],
+  mood: [
+    ['Neutral', 'Her face is completely at rest: lips closed and relaxed, corners of the mouth level, no smile and no smirk, cheeks naturally flat, looking calmly into the lens.'],
+    ['Soft smile', 'A small natural closed-mouth smile, eyes relaxed, looking into the lens.']],
+  makeup: [
+    ['Everyday', 'Light natural makeup.'],
+    ['Evening', 'Evening makeup: soft brown liner at the lash line, fuller lashes, a slightly darker lip liner, still matte.']],
+  shape: [['Feed 4:5', '1632x2048'], ['Story 9:16', '1152x2048']],
+  count: [['1', '1'], ['2', '2'], ['3', '3']]};
+
+// Fields
+let last = {};
+try { last = JSON.parse(localStorage.studio || '{}'); } catch {}
+for (const [set, list] of Object.entries(SETS)) {
+  const box = $('f-' + set).querySelector('.chips');
+  list.forEach(([name], i) => {
+    const l = document.createElement('label'), r = document.createElement('input'), s = document.createElement('span');
+    Object.assign(r, {type: 'radio', name: set, value: i, id: `${set}-${i}`, checked: i === (list[last[set]] ? +last[set] : 0)});
+    s.textContent = name; l.append(r, s); box.append(l);
+  });
+}
+const picked = set => +document.querySelector(`input[name=${set}]:checked`).value;
+const money = n => '$' + n.toFixed(2);
+function refresh() {
+  const n = picked('count') + 1;
+  $('make').textContent = `Make ${n} photo${n > 1 ? 's' : ''} for about ${money(n * (PRICE.photo + PRICE.face))}`;
+  for (const s of ['place', 'outfit']) $('f-' + s).classList.toggle('own', !!$('own-' + s).value.trim());
+  try { localStorage.studio = JSON.stringify(Object.fromEntries(Object.keys(SETS).map(s => [s, picked(s)]))); } catch {}
+}
+$('form').addEventListener('input', refresh);
+$('mix').onclick = () => {
+  for (const s of ['place', 'outfit', 'pose']) {
+    $('own-' + s) && ($('own-' + s).value = '');
+    $(`${s}-${Math.random() * SETS[s].length | 0}`).click();
+  }
+  refresh();
+};
+function say(text) { $('say').textContent = text; $('say').hidden = !text; if (text) $('say').scrollIntoView({block: 'nearest'}); }
+
+// What the page may use. Each can be missing, so every use checks.
+let db, mcp, assets, downloads, me = {}, shots = {}, order = [], current = null, pinned = null, before = false, starred = false;
+const running = new Set();
+const fail = (text, extra) => Object.assign(new Error(text), {plain: true}, extra);
+const need = (x, what) => { if (!x) throw fail(`${what} isn't available in this view. Open the app on claude.ai while signed in.`); return x; };
+const clean = x => JSON.parse(JSON.stringify(x));
+
+const queue = {};
+function save(id, patch) {              // one write at a time per photo
+  Object.assign(shots[id], patch); draw();
+  const body = clean(shots[id]);
+  return queue[id] = (queue[id] || Promise.resolve()).catch(() => {}).then(() => db.doc('shots/' + id).set(body));
+}
+
+// fal
+const WHY = {
+  needs_reauth: 'fal needs you to sign in again: claude.ai Settings, Connectors, Fal.',
+  server_not_connected: 'fal is not connected: add it in claude.ai Settings, Connectors.',
+  selection_required: 'Choose which fal connector this app should use, then try again.',
+  not_in_manifest: 'This app was not allowed to use fal. Reload the page and allow it.',
+  blocked_by_policy: 'fal is switched off for this app.',
+  approval_required: 'fal needs your approval. Tap again and choose Allow.'};
+function unpack(r) {
+  if (r.payload && typeof r.payload === 'object') return r.payload;
+  for (const b of r.content || []) if (b.type === 'text') try { return JSON.parse(b.text); } catch {}
+  return {};
+}
+const nap = ms => new Promise(r => setTimeout(r, ms));
+async function call(tool, input, again = 0) {
+  try { return unpack(await need(mcp, 'fal').callTool(FAL, tool, input, {cache: false})); }
+  catch (e) {
+    if (e.plain) throw e;
+    if (e.retryable && again > 0) { await nap(e.retryAfterMs || 4000); return call(tool, input, again - 1); }
+    throw fail(WHY[e.code] || `fal did not answer properly. ${String(e.message || '').slice(0, 160)}`, {code: e.code, sent: e.code === 'tool_error' ? 'refused' : 'unknown'});
+  }
+}
+const toBase64 = async blob => {
+  const b = new Uint8Array(await blob.arrayBuffer()); let s = '';
+  for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192));
+  return btoa(s);
+};
+const fromData = url => {
+  const [head, body] = url.split(','), raw = atob(body), b = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) b[i] = raw.charCodeAt(i);
+  return new Blob([b], {type: head.slice(5).split(';')[0]});
+};
+async function send(blob) {
+  const r = await call('upload_file', {data: await toBase64(blob), file_name: 'face.jpg'}, 1), url = r.cdn_url || r.file_url;
+  if (!/^https:\/\/[\w.-]*fal\.media\//.test(url || '')) throw fail('fal did not accept the face crop.');
+  return url;
+}
+
+// One paid picture. The key and job number are saved before and after sending, so
+// Continue picks up the same job and never pays for it twice.
+async function picture(id, slot, input, price) {
+  const s = () => shots[id][slot] || {};
+  if (!s().job) {
+    const key = s().key || crypto.randomUUID();
+    await save(id, {[slot]: {...s(), key}});
+    let j;
+    try { j = (await call('submit_jobs', {requests: [{index: 0, submission_key: key, endpoint_id: EP, input}]})).jobs?.[0]; }
+    catch (e) { if (e.sent === 'refused') await save(id, {[slot]: {...s(), key: null}}); throw e; }
+    if (!j?.request_id) { await save(id, {[slot]: {...s(), key: null}}); throw fail('fal did not start the photo. Check your fal balance, then try again.'); }
+    await save(id, {[slot]: {...s(), key, job: j.request_id}, spent: +((shots[id].spent || 0) + price).toFixed(2)});
+  }
+  const item = {index: 0, endpoint_id: EP, request_id: s().job}, stop = Date.now() + 9 * 60e3;
+  const drop = async text => { await save(id, {[slot]: {...s(), key: null, job: null}}); throw fail(text); };
+  for (;;) {
+    const j = (await call('wait_for_jobs', {jobs: [item], timeout_seconds: 40}, 3)).jobs?.[0] || {};
+    if (j.status === 'completed' || j.queue_status === 'COMPLETED' && j.terminal) break;
+    if (j.terminal) await drop('fal could not make this one. It may have declined the description. Change the wording and try again.');
+    if (Date.now() > stop) throw fail('fal is taking unusually long. Tap Continue in a few minutes; you will not be charged again for this step.');
+    await nap(2500);
+  }
+  let out;
+  try { out = (await call('wait_for_jobs', {jobs: [{...item, read_mode: 'result'}]}, 1)).jobs?.[0]?.result; }
+  catch (e) { if (e.code !== 'response_too_large') throw e; }
+  if (!out) {                                   // too big for one answer: read it in pages
+    let text = '', cursor = 'start';
+    for (let n = 0; cursor && n < 200; n++) {
+      const p = (await call('wait_for_jobs', {jobs: [{...item, read_mode: 'result', result_cursor: cursor}]}, 2)).jobs?.[0]?.result_page;
+      if (!p) break;
+      text += p.json; cursor = p.next_cursor;
+    }
+    try { out = JSON.parse(text); } catch {}
+  }
+  const url = out?.images?.[0]?.url || '';
+  if (!url.startsWith('data:image/')) await drop('fal no longer holds this picture. Continue makes that step again and charges for it.');
+  return fromData(url);
+}
+
+const store = async blob => (await need(assets, 'Photo storage').upload(blob, {type: blob.type})).id;
+const load = async id => { const r = await fetch('/_blob/' + id); if (!r.ok) throw fail('A saved picture is missing.'); return r.blob(); };
+
+const CARE = 'Healthy even matte skin with fine pores, no redness, no shine, no blush, no contour. ';
+function photoPrompt(c) {
+  return 'A candid, unretouched phone photo of the woman in image 1. Image 1 is her face: keep her identity exactly, same bone structure, eyes, nose, lips, brows and skin tone. ' +
+    (me.body ? 'Image 2 shows her figure, proportions and hair length only; do not copy its clothes or place. ' : '') + (me.look ? me.look + ' ' : '') +
+    `Scene: ${c.place}, taken by a friend a few metres away. Outfit: ${c.outfit}. Pose: ${c.pose}. ${c.mood} ${c.makeup} ${c.extra ? c.extra + '. ' : ''}${CARE}` +
+    'Ordinary phone camera look: true-to-life colour, normal contrast, everything reasonably in focus, slight noise in the shadows, no studio light, no beauty filter, no glow, no readable signs or logos.';
+}
+function facePrompt(guides) {
+  return 'Retouch image 1 with very small, local changes. Keep the framing, head position and tilt, pose, expression, face shape, cheeks, eyes, nose, lips, brows, hair, earrings, background and light direction exactly the same, pixel-aligned with image 1. ' +
+    'Image 1 is a small crop of a larger photo: bring its face up to natural sharp detail. Changes: (1) Match her real facial features to image 2, which is the same woman up close. ' +
+    (guides ? '(2) Upper lashes: a full set of fluffy volume lash extensions following the pattern of image 3, short at the inner corner, medium in the middle, clearly longer at the outer third, dense at the lash line, soft fine separate strands, on both eyes. (3) ' : '(2) ') +
+    'Skin: remove redness on the nose and cheeks so the tone is even and natural, matte with no shine. Keep and resolve real skin detail: fine pores, faint peach fuzz along the jaw, small freckles, natural slight unevenness. Do not smooth, beautify, plump or contour. ' +
+    'The other images are only guides; ignore any lines or text on them and do not copy their framing or light.';
+}
+
+let turn = Promise.resolve();
+const oneAtATime = f => turn = turn.catch(() => {}).then(f);    // the heavy picture work
+
+let myPrint = {};
+async function likeness(img) {
+  if (!me.asset) return null;
+  if (myPrint.id !== me.asset) myPrint = {id: me.asset, value: await Photo.print(await createImageBitmap(await load(me.asset)))};
+  const p = myPrint.value && await Photo.print(img);
+  return p ? +Photo.distance(myPrint.value, p).toFixed(3) : null;
+}
+
+async function run(id) {
+  if (running.has(id)) return;
+  running.add(id);
+  const s = () => shots[id];
+  try {
+    await save(id, {status: 'making', error: null, step: s().base ? 1 : 0});
+    Photo.loadFaces().catch(() => {});
+    if (!s().base) {
+      const [width, height] = s().size.split('x').map(Number);
+      const got = await picture(id, 'photo', {prompt: s().prompt, image_urls: s().refs, quality: 'high', image_size: {width, height}, output_format: 'jpeg', output_compression: 92, sync_mode: true}, PRICE.photo);
+      await save(id, {base: await store(got), step: 1});
+    }
+    const base = await createImageBitmap(await load(s().base));
+    let note = null, edited = null, f = null, box = null;
+    if (!s().crop) {
+      f = await oneAtATime(() => Photo.face(base));
+      if (f) { box = Photo.headBox(f, base.width, base.height); await save(id, {crop: {f, box, url: await send(await Photo.crop(base, box))}}); }
+      else note = 'No clear face in this one, so the face pass was skipped.';
+    }
+    if (s().crop) {
+      ({f, box} = s().crop);
+      const guides = s().lashes ? [s().lashes] : [];
+      edited = await createImageBitmap(await picture(id, 'detail', {prompt: facePrompt(guides.length), image_urls: [s().crop.url, s().refs[0], ...guides], quality: 'high',
+        image_size: {width: 1600, height: 2000}, output_format: 'jpeg', output_compression: 92, sync_mode: true}, PRICE.face));
+    }
+    await save(id, {step: 2});
+    const {blob, match} = await oneAtATime(async () => {
+      const c = Photo.enlarge(base);
+      if (edited && !(await Photo.blend(c, edited, box, f, c.width / base.width)).ok) note = 'The face pass moved the head, so the original face was kept.';
+      const match = await likeness(c).catch(() => null);
+      return {blob: await Photo.finish(c), match};
+    });
+    await save(id, {final: await store(blob), match, note, status: 'done'});
+  } catch (e) {
+    console.error(e);
+    try { await save(id, {status: 'failed', error: e.plain ? e.message : 'Something went wrong while making this photo. Tap Continue to pick up where it stopped.'}); }
+    catch { say('This photo could not be saved. Check your connection.'); }
+  } finally { running.delete(id); draw(); }
+}
+
+$('form').onsubmit = async ev => {
+  ev.preventDefault(); say('');
+  if (!db || !mcp || !assets) return say(booted ? "This view can't reach fal or your saved photos. Open the app on claude.ai while signed in." : 'Still connecting. Try again in a moment.');
+  if (!me.face) { $('faceBox').showModal(); $('faceSay').textContent = 'Add your face photo first.'; return; }
+  const c = {}, names = {};
+  for (const k of ['place', 'outfit', 'pose', 'mood', 'makeup']) {
+    const own = $('own-' + k)?.value.trim(), [name, text] = SETS[k][picked(k)];
+    c[k] = own || text; names[k] = own || name;
+  }
+  c.extra = $('extra').value.trim().replace(/\.$/, '');
+  const n = picked('count') + 1, prompt = photoPrompt(c), refs = [me.face, me.body].filter(Boolean);
+  $('make').disabled = true; setTimeout(() => $('make').disabled = false, 1500);     // a double tap must not pay twice
+  for (let i = 0; i < n; i++) {
+    const id = db.collection('shots').doc().id;
+    shots[id] = {at: Date.now() + i, names, prompt, refs, lashes: me.lashes || null, size: SETS.shape[picked('shape')][1], status: 'making', step: 0, spent: 0};
+    if (!i) { current = id; before = false; pinned = null; }
+    run(id);
+  }
+  draw(); $('view').scrollIntoView({block: 'start', behavior: 'smooth'});
+};
+
+// Drawing
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
+const btn = (text, onclick, props) => el('button', {type: 'button', textContent: text, onclick, ...props});
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="1.5" d="M12 2.5l2.9 6.2 6.7.8-5 4.6 1.4 6.7-6-3.4-6 3.4 1.4-6.7-5-4.6 6.7-.8z"/></svg>';
+const title = s => `${s.names.outfit}, ${s.names.place}`;
+const looks = d => d == null ? '' : d < .3 ? 'Strong face match.' : d < .38 ? 'Good face match.' : 'Weaker face match, so check it closely.';
+const STEPS = ['Taking the photo', 'Lashes and skin up close', 'Camera finish'];
+const stuck = (id, s) => s.status === 'making' && !running.has(id);
+
+function pane(id) {
+  const s = shots[id];
+  if (s.status === 'done') {
+    const src = '/_blob/' + (before && id === current ? s.base : s.final);
+    return el('figure', {}, el('img', {src, alt: title(s)}));
+  }
+  if (s.status === 'failed' || stuck(id, s)) {
+    const cost = (s.base || s.photo?.job ? 0 : PRICE.photo) + (s.detail?.job ? 0 : PRICE.face);
+    return el('div', {className: 'wait'}, el('b', {textContent: 'Not finished'}),
+      el('p', {textContent: s.error || 'This photo stopped when the app was closed.'}),
+      el('p', {}, btn(cost ? `Continue for about ${money(cost)}` : 'Continue, no extra charge', () => run(id), {className: 'main', style: 'margin-top:16px'})));
+  }
+  const list = el('ol', {className: 'steps'}, ...STEPS.map((t, i) => el('li', {textContent: t, className: i === s.step ? 'on' : i < s.step ? 'did' : ''})));
+  return el('div', {className: 'wait'}, el('b', {textContent: 'Making your photo'}), el('p', {textContent: 'About two minutes. Keep this open.'}), list, el('div', {className: 'bar'}, el('i')));
+}
+
+let sig = '';
+function draw() {
+  order = Object.keys(shots).sort((a, b) => shots[b].at - shots[a].at);
+  if (!shots[current]) current = order[0] || null;
+  if (pinned && !shots[pinned]) pinned = null;
+  const now = JSON.stringify([shots, current, pinned, before, starred, [...running], me.asset, booted]);
+  if (now === sig) return;
+  sig = now;
+  const total = Object.values(shots).reduce((n, s) => n + (s.spent || 0), 0) + (me.pastSpend || 0);
+  $('spent').textContent = total ? `Charged to your fal account. About ${money(total)} so far in this app.` : 'Charged to your fal account';
+  const src = me.asset ? '/_blob/' + me.asset : '';
+  for (const i of ['thumb', 'faceImg']) if (src && $(i).getAttribute('src') !== src) $(i).src = src;
+
+  const s = shots[current], show = [];
+  if (!s) show.push(src ? el('figure', {}, el('img', {src, alt: 'Your locked face'})) : el('div', {className: 'wait'}, el('b', {textContent: booted ? 'Add your face to start' : 'Opening your studio'}), el('p', {textContent: booted ? 'Tap Your face at the top.' : 'One moment.'})));
+  else { if (pinned && pinned !== current) show.push(pane(pinned)); show.push(pane(current)); }
+  $('view').replaceChildren(...show);
+
+  const info = [];
+  if (!s) { if (src) info.push(el('p', {textContent: 'This is the face every photo will use. Choose a look and make your first one.'})); }
+  else {
+    info.push(el('p', {}, el('b', {textContent: title(s) + '. '}), pinned && pinned !== current ? 'Compared with ' + title(shots[pinned]) + '.' : [looks(s.match), s.note].filter(Boolean).join(' ')));
+    if (s.status === 'done') {
+      if (downloads) info.push(btn('Download', () => get(current), {className: 'main'}));
+      const fav = btn(s.fav ? 'Starred' : 'Star', () => save(current, {fav: !s.fav}).catch(() => say('That did not save.'))); fav.setAttribute('aria-pressed', !!s.fav);
+      const cmp = btn(pinned ? 'Stop comparing' : 'Compare', () => { pinned = pinned ? null : current; before = false; draw(); if (pinned) say2('Now tap another photo below.'); }); cmp.setAttribute('aria-pressed', !!pinned);
+      info.push(fav, cmp);
+      if (!pinned) {
+        const b = btn('Before touch-up', () => { before = !before; draw(); }); b.setAttribute('aria-pressed', before);
+        info.push(b, btn('Use this face', () => lockFrom(current)));
+      }
+    }
+    if (!running.has(current)) info.push(btn('Delete', function () { this.dataset.sure ? remove(current) : (this.dataset.sure = 1, this.textContent = 'Tap again to delete'); }));
+  }
+  $('info').replaceChildren(...info);
+
+  const list = order.filter(id => !starred || shots[id].fav), at = $('strip').scrollLeft, row = [];
+  if (order.some(id => shots[id].fav)) { const f = btn(starred ? 'Show all' : 'Starred only', () => { starred = !starred; draw(); }); f.setAttribute('aria-pressed', starred); row.push(f); }
+  for (const id of list) {
+    const x = shots[id], b = btn('', () => { current = id; before = false; draw(); });
+    if (x.final || x.base) b.append(el('img', {src: '/_blob/' + (x.final || x.base), alt: '', loading: 'lazy'}));
+    else b.textContent = x.status === 'failed' || stuck(id, x) ? 'Not finished' : 'Making';
+    if (x.fav) b.insertAdjacentHTML('beforeend', STAR);
+    b.setAttribute('aria-label', title(x)); b.setAttribute('aria-current', id === current); row.push(b);
+  }
+  $('strip').replaceChildren(...row); $('strip').scrollLeft = at; $('strip').hidden = !order.length;
+}
+function say2(text) { const p = $('info').querySelector('p'); if (p) p.textContent = text; }
+
+async function get(id) {
+  try {
+    const day = new Date(shots[id].at), name = `photo-${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, 0)}-${String(day.getDate()).padStart(2, 0)}-${id.slice(0, 4)}.jpg`;
+    await downloads.save({filename: name, data: await load(shots[id].final)});
+  } catch (e) { if (e.code !== 'declined') say2(e.plain ? e.message : 'The download did not go through. Try again, or open the app in a browser.'); }
+}
+async function remove(id) {
+  const s = shots[id];
+  try {
+    await db.doc('settings/face').get().then(d => d.exists && db.doc('settings/face').update({pastSpend: +((me.pastSpend || 0) + (s.spent || 0)).toFixed(2)}));
+    await queue[id]; await db.doc('shots/' + id).delete();
+    delete shots[id]; draw();
+    for (const a of [s.base, s.final]) if (a) await assets.delete(a).catch(() => {});
+  } catch { say2('That did not delete. Try again.'); }
+}
+
+// Your face
+async function setFace(img) {
+  need(db, 'Saving'); need(assets, 'Photo storage'); need(mcp, 'fal');
+  const f = await Photo.face(img);
+  if (!f) throw fail('No clear face in that photo. Try one that is straight-on and in good light.');
+  if (f.w < 180) throw fail('The face in that photo is too small. Use a closer one.');
+  const crop = await Photo.crop(img, Photo.headBox(f, img.width, img.height));
+  const face = await send(crop), asset = await store(crop);
+  me = {...me, face, asset}; await db.doc('settings/face').set(clean(me)); draw();
+}
+async function withFace(work, tell, done) {
+  tell('Reading the face. This is free.');
+  try { await work(); tell(done); } catch (e) { console.error(e); tell(e.plain ? e.message : 'That photo could not be used. Try a JPEG or PNG.'); }
+}
+const lockFrom = id => withFace(async () => setFace(await createImageBitmap(await load(shots[id].final))), say2, 'Done. New photos will use this face.');
+$('faceBtn').onclick = () => { $('look').value = me.look || ''; $('faceSay').textContent = ''; $('faceBox').showModal(); };
+$('faceClose').onclick = () => $('faceBox').close();
+$('facePick').onchange = ev => { const file = ev.target.files[0]; ev.target.value = ''; if (file) withFace(async () => setFace(await createImageBitmap(file)), t => $('faceSay').textContent = t, 'Done. New photos will use this face.'); };
+$('lookSave').onclick = async () => {
+  try { need(db, 'Saving'); me = {...me, look: $('look').value.trim()}; await db.doc('settings/face').set(clean(me)); $('faceSay').textContent = 'Saved.'; }
+  catch (e) { $('faceSay').textContent = e.plain ? e.message : 'That did not save. Try again.'; }
+};
+
+// Start
+let booted = false;
+refresh(); draw();
+(async () => {
+  const use = n => Promise.resolve(self.claude?.use(n) ?? null).catch(() => null);
+  use('downloads').then(d => { downloads = d; sig = ''; draw(); });
+  [db, mcp, assets] = await Promise.all(['db', 'mcp', 'assets'].map(use));
+  if (!db) { booted = true; return draw(), say('Open this app on claude.ai while signed in to use it.'); }
+  const late = setTimeout(() => say('Your saved photos are slow to load. Check your connection.'), 10e3);
+  const seen = {}, got = k => { seen[k] = 1; if (seen.a && seen.b) { clearTimeout(late); if (!booted) say(''); booted = true; draw(); } };
+  const lost = () => { clearTimeout(late); booted = true; draw(); say('Lost the connection to your saved photos. Reload the page.'); };
+  db.doc('settings/face').onSnapshot(d => { if (d.exists) me = clean(d.data()); if (d.exists || !d.metadata.fromCache) got('a'); }, lost);
+  db.collection('shots').onSnapshot(q => {
+    const next = Object.fromEntries(q.docs.map(d => [d.id, clean(d.data())]));
+    for (const id of running) if (shots[id]) next[id] = shots[id];      // this tab knows more about these
+    shots = next; if (!q.metadata.fromCache || q.size) got('b'); draw();
+  }, lost);
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -5,3 +5,6 @@ edits/
 *.safetensors
 *.zip
 __pycache__/
+
+# Face models for the app; app/README.md says how to fetch them.
+app/models/
