@@ -23,7 +23,7 @@ const server = http.createServer((q, r) => {
       const img = await image('/photo'), face = await Photo.face(img);
       if (!face) throw new Error('No clear face in this photo');
       const box = Photo.headBox(face, img.width, img.height);
-      if (!blend) return {box, data: await text(await Photo.crop(img, box))};
+      if (!blend) return {box, data: await text(await Photo.crop(img, box, 5e6))};
       const c = Photo.enlarge(img), fit = await Photo.blend(c, await image('/closeup'), box, face, c.width / img.width);
       const mine = own && await Photo.print(await image('/own')), now = mine && await Photo.print(c);
       return {fit, match: now ? +Photo.distance(mine, now).toFixed(3) : null, data: await text(await Photo.finish(c))};

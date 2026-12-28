@@ -118,46 +118,46 @@ form{padding:24px 28px}.go{margin:0 -28px -24px;padding-inline:28px}}
 {
 const $ = id => document.getElementById(id);
 const FAL = 'Fal';
-const PRICE = .17;          // dollars a photo, from fal's own figures: about .08 for the photo and .09 for the close-up
-const HEELS = 'black pointed stiletto pumps with red soles', HOOPS = 'medium gold hoop earrings';
+const PRICE = .28;          // dollars a photo, from fal's own figures: about .19 for the photo and .09 for the close-up
+const HEELS = 'black patent pointed stiletto pumps with glossy red soles', HOOPS = 'medium polished gold hoops', NAILS = 'glossy pale-pink almond nails';
 
 const SETS = {
   place: [
-    ['Boutique street', 'on a quiet tree-lined shopping street with boutiques, soft open shade, passers-by far behind her'],
-    ['Café terrace', 'standing on a city sidewalk outside a café in the late morning, open shade with soft daylight, parked cars out of focus behind her'],
-    ['Restaurant at night', 'at a restaurant at night, low pendant light and a candle on the table, other diners blurred behind her'],
-    ['Rooftop at dusk', 'at a rooftop lounge just after sunset, soft blue-hour sky and blurred string lights, even dusk light, no flash'],
-    ['Hotel lobby', 'in a hotel lobby in the evening, warm lamps, marble floor, mixed indoor light'],
-    ['Home', 'in a bright apartment by the kitchen island, morning window light from the left, a coffee mug on the counter, slightly lived-in'],
-    ['Art gallery', 'in a white-walled art gallery, large abstract canvases behind her, even soft light'],
-    ['Office', 'in a law office with bookshelves and a tall window behind her, overcast daylight mixed with ceiling lights'],
-    ['Beach', 'on a wide beach in the late afternoon, wet sand and small waves behind her, natural sun'],
-    ['Airport', 'in an airport terminal with big windows, a carry-on suitcase beside her, flat bright daylight']],
+    ['Rooftop at dusk', 'a lively rooftop bar at dusk, pink and blue sky, warm string lights, friends laughing out of focus behind her, a cocktail on the ledge. Lighting: soft pink dusk light on her face with a gentle phone flash'],
+    ['Flower shop', 'a sunny morning outside a pretty flower shop, buckets of peonies and roses on the sidewalk, a pale facade, people and a parked car out of focus. Lighting: bright clean morning sun with soft reflected light on her face, crisp shadow on the pavement'],
+    ['Restaurant arrival', 'arriving at a busy restaurant at night, on the entrance steps, parked cars and people out of focus, a little untidy and real. Lighting: gentle direct phone flash mixed with warm light from the doorway'],
+    ['Cocktail lounge', 'a stylish cocktail lounge on a busy night, beside a glowing marble bar, glasses and people out of focus behind. Lighting: warm low lamps with a gentle phone flash'],
+    ['Café terrace', 'a busy café sidewalk in the late afternoon, rattan chairs, coffee cups and a phone on a small table. Lighting: soft low sun from one side'],
+    ['Shopping street', 'a street of designer boutiques in the afternoon, glossy windows, shoppers and a parked car out of focus. Lighting: open shade with bright sky light on her face'],
+    ['Hotel lobby', 'a grand hotel lobby in the evening, marble floor, flowers, guests with luggage behind her. Lighting: warm lamps with a gentle phone flash'],
+    ['Pool club', 'a bright pool club terrace in the late morning, white umbrellas, palms, people at tables behind her. Lighting: bright sun softened by the umbrella above her'],
+    ['Home', 'a bright apartment, getting ready to go out, shoe boxes and a coffee mug on the counter. Lighting: morning window light from the left'],
+    ['Airport', 'an airport terminal with big windows, a carry-on suitcase beside her, travellers behind. Lighting: bright flat daylight']],
   outfit: [
-    ['Black midi dress', `a fitted black midi dress with long sleeves and a square neckline, ${HEELS}, a small structured black handbag, ${HOOPS}`],
-    ['Red cocktail dress', `a structured red cocktail dress to the knee, ${HEELS}, ${HOOPS}`],
-    ['Silver sequin mini', `a long-sleeve silver sequin mini dress with a high neckline and structured shoulders, metallic strappy high-heel sandals, a crystal clutch, ${HOOPS}`],
-    ['Tuxedo dress', `a black tailored tuxedo-style blazer dress, ${HEELS}, large thin gold hoop earrings`],
-    ['Champagne satin', `a champagne satin midi slip dress with a black tailored blazer over her shoulders, strappy gold heels, ${HOOPS}`],
-    ['Tweed set', `a fitted ivory tweed cropped jacket with gold buttons and a matching knee-length skirt, black slingback stilettos, a structured black handbag, ${HOOPS}`],
-    ['Navy suit', `a navy skirt suit with an ivory silk blouse, ${HEELS}, small gold hoop earrings`],
-    ['Trench coat', `a belted beige trench coat over a black turtleneck and straight dark jeans, black heeled ankle boots, ${HOOPS}`],
-    ['Leather jacket', `a cropped black leather jacket over a black fitted top, straight blue jeans, ${HEELS}, ${HOOPS}`],
-    ['Workout set', 'a fitted black zip-up athletic jacket and matching high-waisted leggings, clean white sneakers, small gold hoop earrings']],
+    ['Sequin mini', `a sparkling pale-champagne crystal and sequin mini dress with long sleeves, a high round neck and strong sculpted shoulders, fitted through the waist, delicate silver stiletto sandals with a crystal strap that coils around the ankle, a small silver crystal top-handle bag, sparkling drop earrings, ${NAILS}`],
+    ['Pink set', `a bright candy-pink boucle mini set, a sharply fitted cropped jacket with jewelled gold buttons and a matching high-waisted mini skirt, pale-pink satin pointed slingback stilettos with a crystal buckle, a small quilted white leather bag on a gold chain, ${HOOPS}, ${NAILS}`],
+    ['White blazer dress', `a crisp white double-breasted blazer mini dress with long sleeves, sculpted shoulders and embossed gold buttons, closed at the chest and nipped in at the waist, ${HEELS}, a small structured black bag with gold hardware, large polished gold hoops, ${NAILS}`],
+    ['Lilac feather cuffs', `a lilac satin mini dress with long sleeves, a high neck and fluffy feather cuffs, fitted at the waist, silver metallic pointed stiletto pumps with red soles, a small crystal clutch, sparkling drop earrings, ${NAILS}`],
+    ['Black crystal mini', `a fitted black velvet mini dress with long sleeves, a square neckline and a line of crystal trim, sheer black tights, ${HEELS}, a small crystal bag, sparkling drop earrings, ${NAILS}`],
+    ['Ice-blue satin', `an ice-blue liquid satin midi dress with a softly draped high neckline, bias cut so it skims her figure, delicate silver stiletto sandals with a crystal ankle strap, a silver metal clutch, ${NAILS}`],
+    ['Leather and denim', `a butter-soft cropped cream leather jacket over a fitted white knit top, high-waisted light blue wide-leg jeans, nude patent pointed stilettos with red soles, a small monogram-free designer shoulder bag, ${HOOPS}, ${NAILS}`],
+    ['Matching knit', `a pale-yellow fine-knit cropped cardigan and matching knit mini skirt with pearl buttons, white pointed slingback heels, a small white top-handle bag, ${HOOPS}, ${NAILS}`],
+    ['Gold evening', `a long gold metallic evening gown with long sleeves and a high neck, softly draped at the waist, gold strappy stiletto sandals, bold gold earrings, ${NAILS}`],
+    ['Workout set', `a fitted baby-pink zip-up athletic jacket and matching high-waisted leggings, clean white sneakers, small gold hoops, ${NAILS}`]],
   pose: [
-    ['Full length', 'full length, head to toe in frame with both shoes fully visible, one foot slightly forward, weight on one hip'],
+    ['Full length', 'full length, head to toe in frame with both shoes fully visible, relaxed, weight on one hip, one leg crossed in front'],
     ['Waist up', 'framed from the waist up, facing the camera, shoulders relaxed'],
     ['Close up', 'a head-and-shoulders portrait, face turned very slightly to one side'],
-    ['Walking', 'full length mid-stride, head to toe in frame with both shoes visible, hair moving a little'],
+    ['Walking', 'mid-stride, looking over at the friend taking the picture, hair swinging, head to toe in frame with both shoes visible'],
     ['Seated', 'seated with legs crossed, framed from head to shoes, turned slightly to her left'],
-    ['Looking back', 'framed from the thighs up, body turned away, looking back over her shoulder at the camera']],
+    ['Looking back', 'stepping away and turning back over her shoulder toward the camera, one heel lifted so the sole of the shoe shows, head to toe in frame']],
   mood: [
-    ['Neutral', 'Her face is completely at rest: lips closed and relaxed, corners of the mouth level, no smile and no smirk, looking calmly into the lens.'],
-    ['Soft smile', 'A small natural closed-mouth smile, eyes relaxed, looking into the lens.']],
+    ['Soft smile', 'eyes wide awake and sparkling, lips closed, a relaxed and confident hint of a smile, like the second before a laugh'],
+    ['Neutral', 'calm and confident, eyes wide awake, lips closed and relaxed, corners of the mouth level, no smile and no smirk']],
   makeup: [
-    ['Everyday', 'Light natural makeup.'],
-    ['Evening', 'Evening makeup: soft brown liner at the lash line, fuller lashes, a slightly darker lip liner, still matte.']],
-  shape: [['Feed 4:5', '1632x2048'], ['Story 9:16', '1152x2048']],
+    ['Fresh', 'young and light: thin soft liner, fluffy lashes, soft natural brows, a light peachy blush, sheer pink lips with a slightly darker liner'],
+    ['Going out', 'young and glam but light: thin winged liner, fluffy lashes, soft natural brows, a fresh pink blush, no heavy contour, sheer satin pink lips with a slightly darker liner']],
+  shape: [['Feed 4:5', '4:5'], ['Story 9:16', '9:16']],
   count: [['1', '1'], ['2', '2'], ['3', '3']]};
 
 // Fields
@@ -238,21 +238,19 @@ async function send(blob) {
 const store = async blob => (await need(assets, 'Photo storage').upload(blob, {type: blob.type})).id;
 const load = async id => { const r = await fetch('/_blob/' + id); if (!r.ok) throw fail('A saved picture is missing.'); return r.blob(); };
 
-const CARE = 'Healthy even matte skin with fine pores, no redness, no shine, no blush, no contour. ';
 const span = (from, n) => n > 1 ? `Images ${from} to ${from + n - 1} show` : `Image ${from} shows`;
 function photoPrompt(c, faces, figures) {
-  return 'A new candid phone photo of the real woman in these reference photos; every image shows the same person. ' +
-    `${span(1, faces)} her face: she must be recognised at once by people who know her. Keep her exact face shape, forehead, brow shape and arch, eye shape and spacing, eye colour, nose, lips and their outline, cheeks, jaw and chin. Do not slim, lengthen, beautify, age or average her face. ` +
-    (figures ? `${span(faces + 1, figures)} her figure, proportions and hair length only; do not copy the clothes or place. ` : '') + (me.look ? me.look + ' ' : '') +
-    `Scene: ${c.place}, taken by a friend a few metres away. Outfit: ${c.outfit}. Pose: ${c.pose}. ${c.mood} ${c.makeup} ${c.extra ? c.extra + '. ' : ''}${CARE}` +
-    'Ordinary phone camera look: true-to-life colour, normal contrast, everything reasonably in focus, slight noise in the shadows, no studio light, no beauty filter, no glow, no readable signs or logos.';
+  return `A new phone photo of the real woman in these reference photos. ${span(1, faces)} her face, from different angles: use them together and match her real face exactly, same eyes, brows, nose, lips, cheeks, chin, proportions and skin tone. Her own friends must recognise her instantly. Do not beautify, slim, lengthen or average her face, and do not drift toward any famous face. ` +
+    (figures ? `${span(faces + 1, figures)} her figure and hair length only; do not copy the clothes, phone or place. ` : '') + (me.look ? me.look + ' ' : '') +
+    `Expression: ${c.mood}. Outfit, this season's designer look worn by a young fashion influencer: ${c.outfit}. Makeup: ${c.makeup}. Pose: ${c.pose}; she fills most of the frame. Scene: ${c.place}. ${c.extra ? c.extra + '. ' : ''}` +
+    'Skin is real: fine pores, soft matte-satin finish, no white shiny patches on the forehead or cheeks, not waxy, not airbrushed. Real phone picture, slightly imperfect framing, true colours. No readable signs or logos.';
 }
-function facePrompt(faces, guides) {
-  return 'Retouch image 1 with very small, local changes. Keep the framing, head position and tilt, pose, expression, face shape, cheeks, eyes, nose, lips, brows, hair, earrings, background and light direction exactly the same, pixel-aligned with image 1. ' +
-    `Image 1 is a small crop of a larger photo: bring its face up to natural sharp detail. Changes: (1) Match her real facial features. ${span(2, faces)} the same woman up close. ` +
-    (guides ? `(2) Upper lashes: a full set of fluffy volume lash extensions following the pattern of image ${faces + 2}, short at the inner corner, medium in the middle, clearly longer at the outer third, dense at the lash line, soft fine separate strands, on both eyes. (3) ` : '(2) ') +
-    'Skin: remove redness on the nose and cheeks so the tone is even and natural, matte with no shine. Keep and resolve real skin detail: fine pores, faint peach fuzz along the jaw, natural slight unevenness. Do not add freckles or marks. Do not smooth, beautify, plump, slim or contour. ' +
-    'The other images are only guides; ignore any lines or text on them and do not copy their framing or light.';
+function facePrompt(faces) {
+  return 'Retouch image 1 with very small, local changes to the skin only. Keep the framing, head position and tilt, expression, eyes, lashes, brows, face shape, cheeks, nose, lip shape and size, hair, earrings, clothes, background and light direction exactly the same, pixel-aligned with image 1. ' +
+    'Changes: (1) Take away every white oily shine on the forehead, nose, cheeks, chin and lips, as if she had just used blotting paper and translucent powder. The lit side stays lit, but soft and matte. ' +
+    '(2) In its place show real skin: fine pores of different sizes on the nose, inner cheeks and forehead, faint peach fuzz at the jaw and hairline, small shifts in tone. (3) Sheer satin lips instead of gloss. ' +
+    'Keep it crisp: no smoothing, no blur, no airbrushing, no plastic look, no glow, no plumping, no slimming. ' +
+    `${span(2, faces)} the same woman, only as a guide to her real features; do not copy the framing, light or makeup.`;
 }
 
 // fal's connector returns finished pictures only as links, and an artifact page may not load
@@ -271,7 +269,7 @@ $('form').onsubmit = async ev => {
   $('make').disabled = true; setTimeout(() => $('make').disabled = false, 1500);     // a double tap must not ask twice
   for (let i = 0; i < n; i++) {
     const id = db.collection('shots').doc().id;
-    shots[id] = {at: Date.now() + i, names, prompt, refs, faces: near, lashes: me.lashes || null, closeup: facePrompt(near.length, me.lashes ? 1 : 0), size: SETS.shape[picked('shape')][1], status: 'asked', spent: 0};
+    shots[id] = {at: Date.now() + i, names, prompt, refs, faces: near, closeup: facePrompt(near.length), size: SETS.shape[picked('shape')][1], status: 'asked', spent: 0};
     if (!i) { current = id; before = false; pinned = null; }
     save(id, {}).catch(() => { delete shots[id]; draw(); say('That did not save. Check your connection and try again.'); });
   }
